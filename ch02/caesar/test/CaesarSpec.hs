@@ -1,6 +1,6 @@
 module CaesarSpec (spec) where
 
-import Caesar (indexOf)
+import Caesar (indexOf, rotChar)
 import Control.Exception (evaluate)
 import Test.Hspec
 import Test.QuickCheck
@@ -35,3 +35,36 @@ spec = do
 
           -- verify
           actual `shouldBe` i
+
+  describe "rotChar" $ do
+    it "rotates by 3" $ do
+      -- exercise
+      let actual = rotChar 3 'a'
+
+      actual `shouldBe` 'd'
+
+    it "rolls around after z" $ do
+      -- exercise
+      let actual = rotChar 5 'z'
+
+      actual `shouldBe` 'e'
+
+    it "round-trips with rotations that add up to 26" $
+      property $
+        forAll (choose (1, 25)) $ \n ->
+          forAll arbitraryASCIIChar $ \c -> do
+            -- exercise
+            let actual = (rotChar n . rotChar (26 - n)) c
+
+            -- verify
+            actual `shouldBe` c
+
+    it "0 and 26 are identity rotations" $
+      property $
+        forAll (elements [0, 26]) $ \n ->
+          forAll arbitraryASCIIChar $ \c -> do
+            -- exercise
+            let actual = rotChar n c
+
+            -- verify
+            actual `shouldBe` c
