@@ -1,12 +1,13 @@
 module Caesar
   ( indexOf,
     rotChar,
+    caesar,
   )
 where
 
 import Data.Char (isLower, isUpper)
 
-type Alphabet = [Char]
+type Alphabet = String
 
 lowerAlphabet :: Alphabet
 lowerAlphabet = ['a' .. 'z']
@@ -17,9 +18,9 @@ upperAlphabet = ['A' .. 'Z']
 -- digits :: Alphabet
 -- digits = ['0' .. '9']
 
-indexOf :: Char -> [Char] -> Int
+indexOf :: Char -> String -> Int
 indexOf ch (x : xs) = if x == ch then 0 else 1 + indexOf ch xs
-indexOf _ [] = undefined
+indexOf _ [] = error "character not found"
 
 -- isMisc :: Char -> Bool
 -- isMisc char = char `notElem` lowerAlphabet ++ upperAlphabet ++ digits
@@ -35,3 +36,6 @@ rotChar n ch
   | isLower ch = lowerRot n ch
   | isUpper ch = upperRot n ch
   | otherwise = ch
+
+caesar :: Int -> String -> String
+caesar n = map (rotChar n)
