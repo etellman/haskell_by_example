@@ -1,54 +1,11 @@
 module CaesarSpec (spec) where
 
-import Caesar (caesar, caesar135, indexOf, rotChar)
-import Control.Exception (evaluate)
+import Caesar (caesar, caesar135, rotChar)
 import Test.Hspec
 import Test.QuickCheck
 
 spec :: Spec
 spec = do
-  describe "indexOf" $ do
-    it "finds the first element" $
-      indexOf 'a' ['a' .. 'z'] `shouldBe` 0
-
-    it "finds a middle element" $
-      indexOf 'd' ['a' .. 'z'] `shouldBe` 3
-
-    it "finds the last element" $
-      indexOf 'z' ['a' .. 'z'] `shouldBe` 25
-
-    it "returns the first of duplicates" $
-      indexOf 'b' "abcb" `shouldBe` 1
-
-    it "throws for a missing element" $
-      evaluate (indexOf '1' ['a' .. 'z']) `shouldThrow` errorCall "element not found"
-
-    it "round-trips with (!!)" $
-      property $
-        forAll (choose (0, 25)) $ \i -> do
-          -- set up
-          let alphabet = ['a' .. 'z']
-              c = alphabet !! i
-
-          -- exercise
-          let actual = indexOf c alphabet
-
-          -- verify
-          actual `shouldBe` i
-
-    it "works with integers" $
-      property $
-        forAll (choose (1, 100)) $ \n -> do
-          forAll (choose (0, n)) $ \i -> do
-            -- set up
-            let xs = [0 .. n]
-
-            -- exercise
-            let actual = indexOf i xs
-
-            -- verify
-            actual `shouldBe` i
-
   describe "rotChar" $ do
     it "rotates letters" $
       property $ \m ->

@@ -1,12 +1,12 @@
 module Caesar
-  ( indexOf,
-    rotChar,
+  ( rotChar,
     caesar,
     caesar135,
   )
 where
 
 import Data.Char (isDigit, isLower, isUpper)
+import MyList (indexOf)
 
 type Alphabet = String
 
@@ -18,11 +18,6 @@ upperAlphabet = ['A' .. 'Z']
 
 digits :: Alphabet
 digits = ['0' .. '9']
-
--- | Finds the index of a value within a list
-indexOf :: Eq a => a -> [a] -> Int
-indexOf x (y : ys) = if x == y then 0 else 1 + indexOf x ys
-indexOf _ [] = error "element not found"
 
 -- | Rotates letters and digits, with all other characters unchanged
 rotChar :: Int -> Int -> Char -> Char
