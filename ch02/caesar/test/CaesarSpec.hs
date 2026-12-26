@@ -1,6 +1,6 @@
 module CaesarSpec (spec) where
 
-import Caesar (caesar, indexOf, rotChar)
+import Caesar (caesar, caesar135, indexOf, rotChar)
 import Control.Exception (evaluate)
 import Test.Hspec
 import Test.QuickCheck
@@ -8,20 +8,20 @@ import Test.QuickCheck
 spec :: Spec
 spec = do
   describe "indexOf" $ do
-    it "finds the first element" $ do
+    it "finds the first element" $
       indexOf 'a' ['a' .. 'z'] `shouldBe` 0
 
-    it "finds a middle element" $ do
+    it "finds a middle element" $
       indexOf 'd' ['a' .. 'z'] `shouldBe` 3
 
-    it "finds the last element" $ do
+    it "finds the last element" $
       indexOf 'z' ['a' .. 'z'] `shouldBe` 25
 
-    it "returns the first of duplicates" $ do
+    it "returns the first of duplicates" $
       indexOf 'b' "abcb" `shouldBe` 1
 
-    it "throws for a missing element" $ do
-      evaluate (indexOf '1' ['a' .. 'z']) `shouldThrow` errorCall "character not found"
+    it "throws for a missing element" $
+      evaluate (indexOf '1' ['a' .. 'z']) `shouldThrow` errorCall "element not found"
 
     it "round-trips with (!!)" $
       property $
@@ -36,66 +36,81 @@ spec = do
           -- verify
           actual `shouldBe` i
 
+    it "works with integers" $
+      property $
+        forAll (choose (1, 100)) $ \n -> do
+          forAll (choose (0, n)) $ \i -> do
+            -- set up
+            let xs = [0 .. n]
+
+            -- exercise
+            let actual = indexOf i xs
+
+            -- verify
+            actual `shouldBe` i
+
   describe "rotChar" $ do
-    it "rotates by 3" $ do
-      -- exercise
-      let actual = rotChar 3 'a'
+    it "rotates letters" $
+      property $ \m ->
+        rotChar 3 m 'a' `shouldBe` 'd'
 
-      actual `shouldBe` 'd'
+    it "rolls around with letters" $
+      property $ \m ->
+        rotChar 3 m 'z' `shouldBe` 'c'
 
-    it "rolls around after z" $ do
-      -- exercise
-      let actual = rotChar 5 'z'
+    it "rotates numbers" $
+      property $ \n ->
+        rotChar n 2 '4' `shouldBe` '6'
 
-      actual `shouldBe` 'e'
+    it "rolls around with numbers" $
+      property $ \n ->
+        rotChar n 7 '8' `shouldBe` '5'
 
-    it "round-trips with rotations that add up to 26" $
+    it "round-trips with rotations that add up to the alphabet length" $
       property $
         forAll arbitraryASCIIChar $ \c ->
-          forAll (choose (-25, 25)) $ \n -> do
+          property $ \n m -> do
             -- exercise
-            let actual = (rotChar n . rotChar (26 - n)) c
+            let actual = (rotChar n m . rotChar (26 - n) (10 - m)) c
 
             -- verify
             actual `shouldBe` c
 
-    it "0 and 26 are identity rotations" $
+    it "identity rotations don't do anything" $
       property $
         forAll arbitraryASCIIChar $ \c ->
-          forAll (elements [0, 26]) $ \n -> do
-            -- exercise
-            let actual = rotChar n c
-
-            -- verify
-            actual `shouldBe` c
+          forAll (elements [0, 26]) $ \n ->
+            forAll (elements [0, 10]) $ \m ->
+              rotChar n m c `shouldBe` c
 
   describe "caesar" $ do
-    it "rotates by 3" $ do
-      caesar 3 "abc" `shouldBe` "def"
+    it "rotates by 3 and 7" $
+      caesar 3 7 "abc12" `shouldBe` "def89"
 
-    it "rolls around after z" $
-      caesar 5 "xyz" `shouldBe` "cde"
+    it "rolls around" $
+      caesar 5 3 "xyz89" `shouldBe` "cde12"
 
-    it "encodes 'Hello, World!'" $
-      caesar 3 "Hello, World!" `shouldBe` "Khoor, Zruog!"
+    it "encodes 'Hello, World 123!'" $
+      caesar 3 2 "Hello, World 123!" `shouldBe` "Khoor, Zruog 345!"
 
     it "encodes an empty string" $
-      caesar 3 "" `shouldBe` ""
+      property $ \n m ->
+        caesar n m "" `shouldBe` ""
 
-    it "round-trips with rotations that add up to 26" $
+    it "round-trips with rotations that add up to the alphabet length" $
       property $ \(ASCIIString s) ->
-        forAll (choose (-25, 25)) $ \n -> do
+        property $ \n m -> do
           -- exercise
-          let actual = (caesar n . caesar (26 - n)) s
+          let actual = (caesar n m . caesar (26 - n) (10 - m)) s
 
           -- verify
           actual `shouldBe` s
 
     it "round-trips with negative of original rotations" $
       property $ \(ASCIIString s) ->
-        forAll (choose (-25, 25)) $ \n -> do
+        property $ \n m -> do
           -- exercise
-          let actual = (caesar n . caesar (-n)) s
+          let actual = (caesar n m . caesar (-n) (-m)) s
 
           -- verify
           actual `shouldBe` s
@@ -103,9 +118,18 @@ spec = do
     it "0 and 26 are identity rotations" $
       property $ \(ASCIIString s) ->
         forAll (elements [0, 26]) $ \n ->
-          (caesar n s) `shouldBe` s
+          forAll (elements [0, 10]) $ \m ->
+            caesar n m s `shouldBe` s
 
     it "the length doesn't change" $
       property $ \(ASCIIString s) ->
-        forAll (choose (-50, 50)) $ \n ->
-          length (caesar n s) `shouldBe` length s
+        property $ \n m ->
+          length (caesar n m s) `shouldBe` length s
+
+  describe "caesar135" $ do
+    it "encodes 'Hello, World 123!'" $
+      caesar135 "Hello, World 123!" `shouldBe` "Uryyb, Jbeyq 678!"
+
+    it "round trip is identity" $
+      property $ \(ASCIIString s) ->
+        (caesar135 . caesar135) s `shouldBe` s

@@ -2,10 +2,11 @@ module Caesar
   ( indexOf,
     rotChar,
     caesar,
+    caesar135,
   )
 where
 
-import Data.Char (isLower, isUpper)
+import Data.Char (isDigit, isLower, isUpper)
 
 type Alphabet = String
 
@@ -15,27 +16,30 @@ lowerAlphabet = ['a' .. 'z']
 upperAlphabet :: Alphabet
 upperAlphabet = ['A' .. 'Z']
 
--- digits :: Alphabet
--- digits = ['0' .. '9']
+digits :: Alphabet
+digits = ['0' .. '9']
 
-indexOf :: Char -> String -> Int
-indexOf ch (x : xs) = if x == ch then 0 else 1 + indexOf ch xs
-indexOf _ [] = error "character not found"
+-- | Finds the index of a value within a list
+indexOf :: Eq a => a -> [a] -> Int
+indexOf x (y : ys) = if x == y then 0 else 1 + indexOf x ys
+indexOf _ [] = error "element not found"
 
--- isMisc :: Char -> Bool
--- isMisc char = char `notElem` lowerAlphabet ++ upperAlphabet ++ digits
-
-upperRot :: Int -> Char -> Char
-upperRot n ch = upperAlphabet !! ((indexOf ch upperAlphabet + n) `mod` 26)
-
-lowerRot :: Int -> Char -> Char
-lowerRot n ch = lowerAlphabet !! ((indexOf ch lowerAlphabet + n) `mod` 26)
-
-rotChar :: Int -> Char -> Char
-rotChar n ch
-  | isLower ch = lowerRot n ch
-  | isUpper ch = upperRot n ch
+-- | Rotates letters and digits, with all other characters unchanged
+rotChar :: Int -> Int -> Char -> Char
+rotChar letterRotation numberRotation ch
+  | isLower ch = alphabetRot letterRotation lowerAlphabet
+  | isUpper ch = alphabetRot letterRotation upperAlphabet
+  | isDigit ch = alphabetRot numberRotation digits
   | otherwise = ch
+  where
+    alphabetRot p alphabet =
+      let i = indexOf ch alphabet
+       in alphabet !! ((i + p) `mod` length alphabet)
 
-caesar :: Int -> String -> String
-caesar n = map (rotChar n)
+-- | Caesar cipher
+caesar :: Int -> Int -> String -> String
+caesar letterRotation numberRotation = map (rotChar letterRotation numberRotation)
+
+-- | ROT13 for letters, ROT5 for digits; applying it twice is the identity
+caesar135 :: String -> String
+caesar135 = caesar 13 5
