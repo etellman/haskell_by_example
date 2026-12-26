@@ -1,20 +1,20 @@
 module MyListSpec (spec) where
 
 import Control.Exception (ErrorCall, evaluate)
-import MyList (elementAt, indexOf)
+import MyList (count, elementAt, indexOf)
 import Test.Hspec
 import Test.QuickCheck
 
 spec :: Spec
 spec = do
   describe "elementAt" $ do
-    it "finds the first element" $ do
+    it "finds the first element" $
       elementAt ['a' .. 'z'] 0 `shouldBe` 'a'
 
-    it "finds a middle element" $ do
+    it "finds a middle element" $
       elementAt ['a' .. 'z'] 7 `shouldBe` 'h'
 
-    it "finds the last element" $ do
+    it "finds the last element" $
       elementAt ['a' .. 'z'] 25 `shouldBe` 'z'
 
     it "reports an index too large" $
@@ -70,7 +70,7 @@ spec = do
 
     it "works with integers" $
       property $
-        forAll (choose (1, 100)) $ \n -> do
+        forAll (choose (1, 100)) $ \n ->
           forAll (choose (0, n)) $ \i -> do
             -- set up
             let xs = [0 .. n]
@@ -81,6 +81,50 @@ spec = do
             -- verify
             actual `shouldBe` i
 
+  describe "count" $ do
+    it "counts a list with duplicates" $ do
+      -- set up
+      let xs = [2, 3, 1, 3, 3, 7, 8, 3, 2] :: [Int]
+
+      -- exercise and verify
+      count 3 xs `shouldBe` 4
+
+
+    it "counts in a list without duplicates" $
+      property $
+        forAll (choose (1, 100)) $ \n ->
+          forAll (choose (0, n)) $ \i -> do
+            -- set up
+            let xs = [0 .. n] :: [Int]
+
+            -- exercise
+            let actual = count i xs
+
+            -- verify
+            actual `shouldBe` 1
+
+    it "returns 0 if the value isn't present" $
+      property $
+        forAll (choose (1, 100)) $ \n ->
+          forAll (choose (n + 1, n + 10)) $ \i -> do
+            -- set up
+            let xs = [0 .. n] :: [Int]
+
+            -- exercise
+            let actual = count i xs
+
+            -- verify
+            actual `shouldBe` 0
+
+    it "matches the filter implementation" $
+      property $
+        forAll (listOf (choose (0, 20)) :: Gen [Int]) $ \xs ->
+          forAll (choose (0, 20)) $ \i -> do
+            -- exercise
+            let actual = count i xs
+
+            -- verify
+            actual `shouldBe` length (filter (== i) xs)
 
 outOfRange :: Selector ErrorCall
 outOfRange = errorCall "elementAt: index out of range"
