@@ -1,6 +1,6 @@
 module MyLinesSpec (spec) where
 
-import MyLines (myLines)
+import MyLines (myLines, myUnlines)
 import Test.Hspec
 import Test.QuickCheck
 
@@ -31,7 +31,7 @@ spec = do
     it "keeps all but one of multiple trailing newlines" $
       myLines "abc\n\n\n" `shouldBe` ["abc", "", ""]
 
-    it "matches the standard lines function" $
+    it "matches the standard function" $
       property $
         forAll (listOf (elements "abc\n")) $ \s -> do
           -- exercise
@@ -39,3 +39,34 @@ spec = do
 
           -- verify
           actual `shouldBe` lines s
+
+  describe "myUnlines" $ do
+    it "no lines" $
+      myUnlines [] `shouldBe` ""
+
+    it "one line" $
+      myUnlines ["abc"] `shouldBe` "abc\n"
+
+    it "two lines" $
+      myUnlines ["abc", "def"] `shouldBe` "abc\ndef\n"
+
+    it "trailing empty line" $
+      myUnlines ["abc", "def", ""] `shouldBe` "abc\ndef\n\n"
+
+    it "matches the standard function" $
+      property $
+        forAll (listOf (listOf arbitraryASCIIChar)) $ \ss -> do
+          -- exercise
+          let actual = myUnlines ss
+
+          -- verify
+          actual `shouldBe` unlines ss
+
+    it "round trip" $
+      property $
+        forAll (listOf (listOf (elements ['a' .. 'z']))) $ \ss -> do
+          -- exercise
+          let actual = (myLines . myUnlines) ss
+
+          -- verify
+          actual `shouldBe` ss
