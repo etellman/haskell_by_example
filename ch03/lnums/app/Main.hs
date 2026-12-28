@@ -1,6 +1,9 @@
 module Main (main) where
 
-import Lib
+import Data.Char (toUpper)
 
 main :: IO ()
-main = someFunc
+main = do
+  line <- getLine
+  let upperCaseLine = map toUpper line
+  putStrLn upperCaseLine
