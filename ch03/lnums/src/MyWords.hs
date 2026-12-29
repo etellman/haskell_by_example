@@ -1,4 +1,4 @@
-module MyWords (myWords) where
+module MyWords (myWords, myUnwords) where
 
 import Data.Char (isSpace)
 
@@ -10,3 +10,9 @@ myWords str =
     (first, rest) -> first : myWords rest
   where
     trimmed = dropWhile isSpace str
+
+-- | implements the standard unwords function
+myUnwords :: [String] -> String
+myUnwords [] = ""
+myUnwords [w] = w
+myUnwords (w : ws) = w ++ " " ++ myUnwords ws
