@@ -1,8 +1,4 @@
-module MyLines
-  ( myLines,
-    myUnlines,
-  )
-where
+module MyLines (myLines, myUnlines) where
 
 -- | implements the standard lines function
 myLines :: String -> [String]
