@@ -137,6 +137,17 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+{-# START_FILE Makefile #-}
+.PHONY: test lint check
+
+test:
+	stack test
+
+lint:
+	hlint app src test
+
+check: lint test
+
 {-# START_FILE .gitignore #-}
 .stack-work/
 *~
