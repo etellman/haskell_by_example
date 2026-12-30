@@ -1,0 +1,6 @@
+# Padding needs the whole length of the string, so an infinite string has no
+# meaningful result. Silence Stan's "length hangs on infinite lists" hint here.
+[[check]]
+  file = "src/Pad.hs"
+  id = "STAN-0103"
+  type = "Exclude"
