@@ -1,10 +1,13 @@
 module NumberLines
   ( numberLines,
     numberAllLines,
+    prettyNumberedLines,
     NumberedLine,
     NumberedLines,
   )
 where
+
+import Pad (PadMode, pad)
 
 type NumberedLine = (Maybe Int, String)
 
@@ -33,3 +36,19 @@ numberLines shouldIncr shouldNumber text =
 -- | Numbers all the lines.
 numberAllLines :: [String] -> NumberedLines
 numberAllLines = numberLines (const True) (const True)
+
+-- | Formats numbered lines into strings
+prettyNumberedLines ::
+  -- | How to pad line numbers
+  PadMode ->
+  -- | The lines to format
+  NumberedLines ->
+  -- | Lines with their formatted numbers
+  [String]
+prettyNumberedLines _ [] = []
+prettyNumberedLines mode lineNums =
+  let (numbers, text) = unzip lineNums
+      numberStrings = map (maybe "" show) numbers
+      maxLength = maximum (map length numberStrings)
+      paddedNumbers = map (pad mode maxLength) numberStrings
+   in zipWith (\n l -> n ++ " " ++ l) paddedNumbers text

@@ -2,6 +2,8 @@ module Pad
   ( padLeft,
     padRight,
     padCenter,
+    PadMode (..),
+    pad,
   )
 where
 

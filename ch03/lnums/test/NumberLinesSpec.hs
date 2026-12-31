@@ -1,6 +1,11 @@
 module NumberLinesSpec (spec) where
 
-import NumberLines (numberAllLines, numberLines)
+import NumberLines
+  ( numberAllLines,
+    numberLines,
+    prettyNumberedLines,
+  )
+import Pad (PadMode (PadLeft))
 import Test.Hspec
 
 spec :: Spec
@@ -39,3 +44,33 @@ spec = do
 
       -- verify
       numbered `shouldBe` [(Just 1, "abc"), (Nothing, "d"), (Just 2, "efg"), (Nothing, "hi")]
+
+  describe "prettyNumberedLines" $ do
+    it "prints an empty list of lines" $ do
+      -- exercise
+      let actual = prettyNumberedLines PadLeft (numberAllLines [])
+
+      -- verify
+      actual `shouldBe` []
+
+    it "prints with padded line numbers" $ do
+      -- setup
+      let cs = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"]
+
+      -- exercise
+      let actual = prettyNumberedLines PadLeft (numberAllLines cs)
+
+      -- verify
+      actual
+        `shouldBe` [ " 1 a",
+                     " 2 b",
+                     " 3 c",
+                     " 4 d",
+                     " 5 e",
+                     " 6 f",
+                     " 7 g",
+                     " 8 h",
+                     " 9 i",
+                     "10 j",
+                     "11 k"
+                   ]
