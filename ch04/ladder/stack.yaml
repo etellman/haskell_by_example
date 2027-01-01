@@ -1,0 +1,5 @@
+# Pinned so that HLS works. Keep in step with the HLS-supported GHC version.
+snapshot: lts-24.73
+
+packages:
+- .

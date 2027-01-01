@@ -1,0 +1,7 @@
+# Exercises mostly work on finite Strings, so silence Stan's "length hangs on
+# infinite lists" hint (STAN-0103) everywhere. Narrow it with `file = "src/X.hs"`
+# instead of `scope = "all"` if you want Stan to keep checking other files.
+[[check]]
+  id = "STAN-0103"
+  scope = "all"
+  type = "Exclude"
